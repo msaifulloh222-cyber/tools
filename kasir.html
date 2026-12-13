@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir Cafe & Biliar Profesional</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0284c7',
+                        secondary: '#0f172a',
+                        accent: '#22c55e',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-primary text-white p-2.5 rounded-xl shadow-md">
+                    <i class="fa-solid fa-cash-register text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">CAFE & BILLIARD POS</h1>
+                    <p class="text-xs text-slate-500">Mode Offline Aktif • Satu Perangkat</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2">
+                <button onclick="switchTab('pos')" id="tab-pos-btn" class="px-4 py-2 text-sm font-semibold rounded-lg bg-primary text-white shadow-sm transition">
+                    <i class="fa-solid fa-desktop mr-1.5"></i> Kasir Utama
+                </button>
+                <button onclick="switchTab('reports')" id="tab-reports-btn" class="px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-chart-line mr-1.5"></i> Laporan & Riwayat
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
+
+        <!-- TAB KASIR -->
+        <div id="tab-pos" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <!-- Kolom Kiri: Meja Biliar & Menu Kafe (8 Kolom) -->
+            <div class="lg:col-span-8 space-y-6">
+                
+                <!-- Section Meja Biliar -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-base font-bold text-slate-900 flex items-center">
+                            <i class="fa-solid fa-bowling-ball text-primary mr-2"></i> Status Meja Biliar
+                        </h2>
+                        <span class="text-xs bg-slate-100 px-2.5 py-1 rounded-full text-slate-600 font-medium">Klik meja untuk kelola</span>
+                    </div>
+                    <div id="tables-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <!-- Render via JS -->
+                    </div>
+                </div>
+
+                <!-- Section Menu F&B Kafe -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                        <h2 class="text-base font-bold text-slate-900 flex items-center">
+                            <i class="fa-solid fa-utensils text-primary mr-2"></i> Menu Makanan & Minuman
+                        </h2>
+                        <div class="flex space-x-1 bg-slate-100 p-1 rounded-xl">
+                            <button onclick="filterMenu('all')" id="filter-all" class="px-3 py-1 text-xs font-semibold rounded-lg bg-white text-slate-800 shadow-sm">Semua</button>
+                            <button onclick="filterMenu('Makanan')" id="filter-makanan" class="px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800">Makanan</button>
+                            <button onclick="filterMenu('Minuman')" id="filter-minuman" class="px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800">Minuman</button>
+                        </div>
+                    </div>
+                    <div id="menu-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[360px] overflow-y-auto pr-1">
+                        <!-- Render via JS -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Kolom Kanan: Keranjang Pesanan & Tagihan (4 Kolom) -->
+            <div class="lg:col-span-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm sticky top-20 flex flex-col h-[calc(100vh-100px)]">
+                    
+                    <h2 class="text-base font-bold text-slate-900 flex items-center mb-3">
+                        <i class="fa-solid fa-cart-shopping text-primary mr-2"></i> Keranjang & Tagihan
+                    </h2>
+
+                    <!-- Pilih Tujuan Tagihan -->
+                    <div class="mb-3">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tujuan Tagihan / Pemesan</label>
+                        <select id="order-destination" onchange="handleDestinationChange()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                            <option value="walkin">Walk-in / Takeaway (Umum)</option>
+                        </select>
+                    </div>
+
+                    <!-- Input Nama Pemesan Wajib untuk Walk-in / Takeaway -->
+                    <div id="customer-name-container" class="mb-3">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pemesan <span class="text-red-500">*Wajib</span></label>
+                        <input type="text" id="customer-name" placeholder="Misal: Budi / Meja 2 Cafe" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                    </div>
+
+                    <!-- Daftar Item di Keranjang -->
+                    <div class="flex-1 overflow-y-auto border-t border-b border-slate-100 py-3 space-y-2 my-2" id="cart-items-container">
+                        <div class="text-center text-slate-400 py-8 text-sm">Keranjang masih kosong</div>
+                    </div>
+
+                    <!-- Ringkasan Harga -->
+                    <div class="space-y-1.5 py-3 border-b border-slate-100 text-sm">
+                        <div class="flex justify-between text-slate-600">
+                            <span>Subtotal F&B</span>
+                            <span id="cart-subtotal" class="font-semibold text-slate-800">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-slate-600">
+                            <span>Biaya Meja Biliar</span>
+                            <span id="cart-billiard-fee" class="font-semibold text-slate-800">Rp 0</span>
+                        </div>
+                        <div class="flex justify-between text-base font-bold text-slate-900 pt-1">
+                            <span>Grand Total</span>
+                            <span id="cart-grand-total" class="text-primary">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Proses Pembayaran -->
+                    <button onclick="openCheckoutModal()" class="w-full mt-3 bg-primary hover:bg-sky-600 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center space-x-2">
+                        <i class="fa-solid fa-wallet"></i>
+                        <span>Proses Pembayaran</span>
+                    </button>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- TAB LAPORAN & RIWAYAT -->
+        <div id="tab-reports" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Riwayat Transaksi & Laporan Harian</h2>
+                        <p class="text-xs text-slate-500">Data tersimpan aman secara offline di perangkat ini.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center">
+                            <i class="fa-solid fa-file-excel mr-1.5"></i> Ekspor ke Excel (CSV)
+                        </button>
+                        <button onclick="backupDataJSON()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center">
+                            <i class="fa-solid fa-download mr-1.5"></i> Backup Data (.json)
+                        </button>
+                        <label class="bg-primary hover:bg-sky-600 text-white text-xs font-semibold py-2.5 px-4 rounded-xl shadow-sm transition cursor-pointer flex items-center">
+                            <i class="fa-solid fa-upload mr-1.5"></i> Pulihkan Data
+                            <input type="file" id="restore-file" accept=".json" onchange="restoreDataJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Tabel Riwayat -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider">
+                                <th class="p-3 rounded-l-xl">ID Struk</th>
+                                <th class="p-3">Waktu</th>
+                                <th class="p-3">Pemesan / Meja</th>
+                                <th class="p-3">Rincian Item & Biliar</th>
+                                <th class="p-3">Total Bayar</th>
+                                <th class="p-3 rounded-r-xl text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaction-history-list" class="divide-y divide-slate-100">
+                            <!-- Render via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL KELOLA MEJA (MULAI / BERHENTI) -->
+    <div id="modal-table" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 id="modal-table-title" class="text-base font-bold text-slate-900">Kelola Meja</h3>
+                <button onclick="closeTableModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="modal-table-body" class="space-y-4">
+                <!-- Dinamis -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CHECKOUT PEMBAYARAN -->
+    <div id="modal-checkout" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="text-base font-bold text-slate-900">Konfirmasi Pembayaran</h3>
+                <button onclick="closeCheckoutModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="space-y-3 text-sm">
+                <div class="flex justify-between text-slate-600">
+                    <span>Pemesan / Meja:</span>
+                    <span id="checkout-customer-display" class="font-semibold text-slate-800">-</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                    <span>Total Tagihan:</span>
+                    <span id="checkout-total-display" class="font-bold text-primary text-base">Rp 0</span>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Uang Tunai Diterima</label>
+                    <input type="number" id="cash-amount" oninput="calculateChange()" placeholder="Masukkan nominal uang" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-base font-semibold focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+                <div class="flex justify-between items-center bg-slate-50 p-3 rounded-xl">
+                    <span class="font-semibold text-slate-700">Kembalian:</span>
+                    <span id="change-amount-display" class="font-bold text-emerald-600 text-lg">Rp 0</span>
+                </div>
+            </div>
+            <div class="flex space-x-2 pt-2">
+                <button onclick="closeCheckoutModal()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2.5 rounded-xl transition">Batal</button>
+                <button onclick="processPayment()" class="flex-1 bg-primary hover:bg-sky-600 text-white font-semibold py-2.5 rounded-xl shadow-md transition">Bayar & Cetak Struk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AREA CETAK STRUK KHUSUS -->
+    <div id="print-area" class="hidden">
+        <!-- Render Struk -->
+    </div>
+
+    <!-- JAVASCRIPT UTAMA -->
+    <script>
+        // Data Master & State
+        let menuData = [
+            { id: 1, name: 'Kopi Tubruk', category: 'Minuman', price: 10000 },
+            { id: 2, name: 'Es Teh Manis', category: 'Minuman', price: 5000 },
+            { id: 3, name: 'Mie Goreng Spesial', category: 'Makanan', price: 15000 },
+            { id: 4, name: 'Nasi Goreng Kafe', category: 'Makanan', price: 18000 },
+            { id: 5, name: 'Kentang Goreng', category: 'Makanan', price: 14000 },
+            { id: 6, name: 'Lemon Tea', category: 'Minuman', price: 8000 }
+        ];
+
+        let tablesData = [
+            { id: 'T1', name: 'Meja Biliar 1', status: 'empty', startTime: null, mode: null, duration: 0, ratePerHour: 40000, billAmount: 0 },
+            { id: 'T2', name: 'Meja Biliar 2', status: 'empty', startTime: null, mode: null, duration: 0, ratePerHour: 40000, billAmount: 0 },
+            { id: 'T3', name: 'Meja Biliar 3', status: 'empty', startTime: null, mode: null, duration: 0, ratePerHour: 40000, billAmount: 0 },
+            { id: 'T4', name: 'Meja Biliar 4', status: 'empty', startTime: null, mode: null, duration: 0, ratePerHour: 50000, billAmount: 0 }
+        ];
+
+        let cart = {
+            destination: 'walkin', // 'walkin' atau 'T1', 'T2', dst
+            customerName: '',
+            items: [] // {id, name, price, qty}
+        };
+
+        let transactions = JSON.parse(localStorage.getItem('billiard_transactions')) || [];
+        let activeTableModalId = null;
+        let currentFilter = 'all';
+
+        // Inisialisasi Saat Halaman Dimuat
+        window.onload = function() {
+            renderTables();
+            renderMenu();
+            updateCartUI();
+            renderTransactions();
+            setInterval(updateBillardsTimer, 1000);
+        };
+
+        // Tab Switching
+        function switchTab(tab) {
+            if (tab === 'pos') {
+                document.getElementById('tab-pos').classList.remove('hidden');
+                document.getElementById('tab-reports').classList.add('hidden');
+                document.getElementById('tab-pos-btn').className = 'px-4 py-2 text-sm font-semibold rounded-lg bg-primary text-white shadow-sm transition';
+                document.getElementById('tab-reports-btn').className = 'px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+            } else {
+                document.getElementById('tab-pos').classList.add('hidden');
+                document.getElementById('tab-reports').classList.remove('hidden');
+                document.getElementById('tab-reports-btn').className = 'px-4 py-2 text-sm font-semibold rounded-lg bg-primary text-white shadow-sm transition';
+                document.getElementById('tab-pos-btn').className = 'px-4 py-2 text-sm font-semibold rounded-lg bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+                renderTransactions();
+            }
+        }
+
+        // Render Meja Biliar
+        function renderTables() {
+            const grid = document.getElementById('tables-grid');
+            grid.innerHTML = '';
+            
+            let destSelect = document.getElementById('order-destination');
+            let currentSelectedDest = destSelect.value;
+            
+            // Pertahankan opsi walkin
+            destSelect.innerHTML = `<option value="walkin">Walk-in / Takeaway (Umum)</option>`;
+
+            tablesData.forEach(table => {
+                let badgeColor = table.status === 'playing' ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                let dotColor = table.status === 'playing' ? 'bg-red-500 animate-pulse' : 'bg-emerald-500';
+                let statusText = table.status === 'playing' ? 'Sedang Main' : 'Kosong';
+
+                grid.innerHTML += `
+                    <div onclick="openTableModal('${table.id}')" class="border ${badgeColor} rounded-2xl p-4 cursor-pointer hover:shadow-md transition flex flex-col justify-between">
+                        <div class="flex justify-between items-start">
+                            <span class="font-bold text-slate-800 text-sm">${table.name}</span>
+                            <span class="w-2.5 h-2.5 rounded-full ${dotColor}"></span>
+                        </div>
+                        <div class="mt-3">
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/85 shadow-xs">${statusText}</span>
+                            ${table.status === 'playing' ? `<p class="text-xs font-mono mt-1 font-bold text-red-600">Rp ${table.billAmount.toLocaleString()}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+
+                // Tambahkan ke dropdown tujuan pesanan
+                if (table.status === 'playing') {
+                    destSelect.innerHTML += `<option value="${table.id}">${table.name} (Sedang Main)</option>`;
+                }
+            });
+
+            // Set ulang pilihan dropdown jika masih valid
+            destSelect.value = currentSelectedDest;
+            handleDestinationChange();
+        }
+
+        // Timer Biliar Berjalan
+        function updateBillardsTimer() {
+            let updated = false;
+            tablesData.forEach(table => {
+                if (table.status === 'playing') {
+                    let now = new Date().getTime();
+                    let diffMinutes = Math.floor((now - table.startTime) / 60000);
+                    table.duration = diffMinutes > 0 ? diffMinutes : 1;
+                    table.billAmount = Math.round((table.duration / 60) * table.ratePerHour);
+                    updated = true;
+                }
+            });
+            if (updated) {
+                renderTables();
+                if (cart.destination !== 'walkin') {
+                    updateCartUI();
+                }
+            }
+        }
+
+        // Render Menu F&B
+        function filterMenu(category) {
+            currentFilter = category;
+            ['all', 'Makanan', 'Minuman'].forEach(cat => {
+                let btn = document.getElementById(`filter-${cat.toLowerCase()}`);
+                if (btn) {
+                    btn.className = cat.toLowerCase() === category.toLowerCase() ? 
+                        'px-3 py-1 text-xs font-semibold rounded-lg bg-white text-slate-800 shadow-sm' : 
+                        'px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-800';
+                }
+            });
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = '';
+            
+            let filtered = currentFilter === 'all' ? menuData : menuData.filter(m => m.category === currentFilter);
+            
+            filtered.forEach(item => {
+                grid.innerHTML += `
+                    <div onclick="addToCart(${item.id})" class="bg-slate-50 border border-slate-200 hover:border-primary rounded-xl p-3 cursor-pointer transition flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs text-primary font-semibold">${item.category}</span>
+                            <h4 class="font-bold text-slate-800 text-sm leading-snug mt-0.5">${item.name}</h4>
+                        </div>
+                        <span class="text-xs font-bold text-slate-900 mt-2">Rp ${item.price.toLocaleString()}</span>
+                    </div>
+                `;
+            });
+        }
+
+        // Kelola Modal Meja
+        function openTableModal(tableId) {
+            activeTableModalId = tableId;
+            let table = tablesData.find(t => t.id === tableId);
+            let modal = document.getElementById('modal-table');
+            let title = document.getElementById('modal-table-title');
+            let body = document.getElementById('modal-table-body');
+
+            title.innerText = `Kelola ${table.name}`;
+            if (table.status === 'empty') {
+                body.innerHTML = `
+                    <p class="text-sm text-slate-600">Meja saat ini kosong. Pilih tarif per jam:</p>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tarif per Jam (Rp)</label>
+                        <input type="number" id="start-rate" value="${table.ratePerHour}" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                    </div>
+                    <button onclick="startBilliardTable('${table.id}')" class="w-full bg-primary hover:bg-sky-600 text-white font-bold py-2.5 rounded-xl shadow-md transition">Mulai Billing Meja</button>
+                `;
+            } else {
+                body.innerHTML = `
+                    <div class="bg-slate-50 p-3 rounded-xl space-y-2 text-sm">
+                        <div class="flex justify-between"><span>Durasi Main:</span><span class="font-bold">${table.duration} Menit</span></div>
+                        <div class="flex justify-between"><span>Biaya Sementara:</span><span class="font-bold text-primary">Rp ${table.billAmount.toLocaleString()}</span></div>
+                    </div>
+                    <button onclick="checkoutTable('${table.id}')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow-md transition">Checkout & Gabungkan Tagihan</button>
+                `;
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeTableModal() {
+            document.getElementById('modal-table').classList.add('hidden');
+            activeTableModalId = null;
+        }
+
+        function startBilliardTable(tableId) {
+            let table = tablesData.find(t => t.id === tableId);
+            let rateInput = document.getElementById('start-rate').value;
+            table.ratePerHour = rateInput ? parseInt(rateInput) : table.ratePerHour;
+            table.status = 'playing';
+            table.startTime = new Date().getTime();
+            table.duration = 1;
+            table.billAmount = Math.round((1 / 60) * table.ratePerHour);
+
+            closeTableModal();
+            renderTables();
+        }
+
+        function checkoutTable(tableId) {
+            closeTableModal();
+            cart.destination = tableId;
+            document.getElementById('order-destination').value = tableId;
+            handleDestinationChange();
+            openCheckoutModal();
+        }
+
+        // Penanganan Keranjang
+        function handleDestinationChange() {
+            let dest = document.getElementById('order-destination').value;
+            cart.destination = dest;
+            let nameContainer = document.getElementById('customer-name-container');
+            
+            if (dest === 'walkin') {
+                nameContainer.classList.remove('hidden');
+            } else {
+                nameContainer.classList.add('hidden');
+            }
+            updateCartUI();
+        }
+
+        function addToCart(itemId) {
+            let item = menuData.find(m => m.id === itemId);
+            let existing = cart.items.find(i => i.id === itemId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.items.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+            }
+            updateCartUI();
+        }
+
+        function changeQty(itemId, delta) {
+            let item = cart.items.find(i => i.id === itemId);
+            if (item) {
+                item.qty += delta;
+                if (item.qty <= 0) {
+                    cart.items = cart.items.filter(i => i.id !== itemId);
+                }
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            container.innerHTML = '';
+
+            if (cart.items.length === 0) {
+                container.innerHTML = `<div class="text-center text-slate-400 py-8 text-sm">Keranjang masih kosong</div>`;
+            } else {
+                cart.items.forEach(item => {
+                    container.innerHTML += `
+                        <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl text-sm">
+                            <div>
+                                <h5 class="font-bold text-slate-800">${item.name}</h5>
+                                <span class="text-xs text-slate-500">Rp ${item.price.toLocaleString()} x ${item.qty}</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="changeQty(${item.id}, -1)" class="w-6 h-6 bg-white border border-slate-200 rounded-lg text-slate-600 font-bold hover:bg-slate-100">-</button>
+                                <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                                <button onclick="changeQty(${item.id}, 1)" class="w-6 h-6 bg-white border border-slate-200 rounded-lg text-slate-600 font-bold hover:bg-slate-100">+</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // Hitung Subtotal F&B
+            let subtotalFNB = cart.items.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            document.getElementById('cart-subtotal').innerText = `Rp ${subtotalFNB.toLocaleString()}`;
+
+            // Hitung Biaya Biliar jika tujuan meja
+            let billiardFee = 0;
+            if (cart.destination !== 'walkin') {
+                let table = tablesData.find(t => t.id === cart.destination);
+                if (table) billiardFee = table.billAmount;
+            }
+            document.getElementById('cart-billiard-fee').innerText = `Rp ${billiardFee.toLocaleString()}`;
+
+            let grandTotal = subtotalFNB + billiardFee;
+            document.getElementById('cart-grand-total').innerText = `Rp ${grandTotal.toLocaleString()}`;
+        }
+
+        // Checkout & Pembayaran
+        function openCheckoutModal() {
+            let subtotalFNB = cart.items.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            let billiardFee = 0;
+            let customerNameText = '';
+
+            if (cart.destination === 'walkin') {
+                customerNameText = document.getElementById('customer-name').value.trim();
+                if (!customerNameText) {
+                    alert('Mohon isi Nama Pemesan untuk Walk-in / Takeaway!');
+                    document.getElementById('customer-name').focus();
+                    return;
+                }
+            } else {
+                let table = tablesData.find(t => t.id === cart.destination);
+                customerNameText = table ? table.name : cart.destination;
+                billiardFee = table ? table.billAmount : 0;
+            }
+
+            let grandTotal = subtotalFNB + billiardFee;
+            if (grandTotal <= 0) {
+                alert('Keranjang belanja atau tagihan meja masih kosong!');
+                return;
+            }
+
+            document.getElementById('checkout-customer-display').innerText = customerNameText;
+            document.getElementById('checkout-total-display').innerText = `Rp ${grandTotal.toLocaleString()}`;
+            document.getElementById('cash-amount').value = '';
+            document.getElementById('change-amount-display').innerText = 'Rp 0';
+
+            document.getElementById('modal-checkout').classList.remove('hidden');
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('modal-checkout').classList.add('hidden');
+        }
+
+        function calculateChange() {
+            let subtotalFNB = cart.items.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            let billiardFee = 0;
+            if (cart.destination !== 'walkin') {
+                let table = tablesData.find(t => t.id === cart.destination);
+                if (table) billiardFee = table.billAmount;
+            }
+            let grandTotal = subtotalFNB + billiardFee;
+            let cash = parseInt(document.getElementById('cash-amount').value) || 0;
+            let change = cash - grandTotal;
+
+            document.getElementById('change-amount-display').innerText = change >= 0 ? `Rp ${change.toLocaleString()}` : 'Uang Kurang';
+        }
+
+        function processPayment() {
+            let subtotalFNB = cart.items.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            let billiardFee = 0;
+            let customerNameText = '';
+            let tableObj = null;
+
+            if (cart.destination === 'walkin') {
+                customerNameText = document.getElementById('customer-name').value.trim();
+            } else {
+                tableObj = tablesData.find(t => t.id === cart.destination);
+                customerNameText = tableObj ? tableObj.name : cart.destination;
+                billiardFee = tableObj ? tableObj.billAmount : 0;
+            }
+
+            let grandTotal = subtotalFNB + billiardFee;
+            let cash = parseInt(document.getElementById('cash-amount').value) || 0;
+
+            if (cash < grandTotal) {
+                alert('Jumlah uang tunai kurang dari total tagihan!');
+                return;
+            }
+
+            let transactionId = 'TRX-' + Math.floor(100000 + Math.random() * 900000);
+            let nowTime = new Date().toLocaleString('id-ID');
+
+            let transactionData = {
+                id: transactionId,
+                time: nowTime,
+                customer: customerNameText,
+                items: [...cart.items],
+                billiardFee: billiardFee,
+                billiardDuration: tableObj ? tableObj.duration : 0,
+                subtotalFNB: subtotalFNB,
+                grandTotal: grandTotal,
+                cash: cash,
+                change: cash - grandTotal
+            };
+
+            transactions.unshift(transactionData);
+            localStorage.setItem('billiard_transactions', JSON.stringify(transactions));
+
+            // Jika dari meja biliar, kosongkan mejanya
+            if (tableObj) {
+                tableObj.status = 'empty';
+                tableObj.startTime = null;
+                tableObj.duration = 0;
+                tableObj.billAmount = 0;
+            }
+
+            // Cetak Struk
+            printReceipt(transactionData);
+
+            // Reset Cart
+            cart.items = [];
+            cart.destination = 'walkin';
+            document.getElementById('order-destination').value = 'walkin';
+            document.getElementById('customer-name').value = '';
+            handleDestinationChange();
+            closeCheckoutModal();
+            renderTables();
+            updateCartUI();
+
+            alert('Transaksi berhasil disimpan!');
+        }
+
+        // Cetak Struk Thermal
+        function printReceipt(trx) {
+            let printArea = document.getElementById('print-area');
+            let itemsHtml = trx.items.map(i => `
+                <div style="display:flex; justify-content:space-between;">
+                    <span>${i.name} (${i.qty}x)</span>
+                    <span>Rp ${(i.price * i.qty).toLocaleString()}</span>
+                </div>
+            `).join('');
+
+            let billiardHtml = trx.billiardFee > 0 ? `
+                <div style="display:flex; justify-content:space-between;">
+                    <span>Sewa Biliar (${trx.billiardDuration} mnt)</span>
+                    <span>Rp ${trx.billiardFee.toLocaleString()}</span>
+                </div>
+            ` : '';
+
+            printArea.innerHTML = `
+                <div style="width: 300px; font-family: 'Courier New', Courier, monospace; font-size: 12px; padding: 10px; color: #000;">
+                    <div style="text-align:center; font-weight:bold; font-size:14px;">CAFE & BILLIARD POS</div>
+                    <div style="text-align:center; font-size:10px; margin-bottom: 8px;">Jl. Raya Kafe No. 123</div>
+                    <div style="border-top: 1px dashed #000; margin: 5px 0;"></div>
+                    <div>ID Struk : ${trx.id}</div>
+                    <div>Waktu   : ${trx.time}</div>
+                    <div>Pemesan : ${trx.customer}</div>
+                    <div style="border-top: 1px dashed #000; margin: 5px 0;"></div>
+                    ${itemsHtml}
+                    ${billiardHtml}
+                    <div style="border-top: 1px dashed #000; margin: 5px 0;"></div>
+                    <div style="display:flex; justify-content:space-between; font-weight:bold;">
+                        <span>GRAND TOTAL</span>
+                        <span>Rp ${trx.grandTotal.toLocaleString()}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>TUNAI</span>
+                        <span>Rp ${trx.cash.toLocaleString()}</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>KEMBALIAN</span>
+                        <span>Rp ${trx.change.toLocaleString()}</span>
+                    </div>
+                    <div style="border-top: 1px dashed #000; margin: 5px 0;"></div>
+                    <div style="text-align:center; font-size:11px; margin-top: 10px;">Terima Kasih Atas Kunjungan Anda</div>
+                </div>
+            `;
+
+            window.print();
+        }
+
+        // Render Laporan Riwayat
+        function renderTransactions() {
+            let tbody = document.getElementById('transaction-history-list');
+            tbody.innerHTML = '';
+
+            if (transactions.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-slate-400 py-8">Belum ada riwayat transaksi</td></tr>`;
+                return;
+            }
+
+            transactions.forEach(trx => {
+                let itemsDesc = trx.items.map(i => `${i.name} (${i.qty}x)`).join(', ');
+                if (trx.billiardFee > 0) itemsDesc += ` | Biliar (${trx.billiardDuration} mnt)`;
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td class="p-3 font-mono font-semibold text-slate-800">${trx.id}</td>
+                        <td class="p-3 text-slate-600 text-xs">${trx.time}</td>
+                        <td class="p-3 font-semibold text-slate-800">${trx.customer}</td>
+                        <td class="p-3 text-slate-600 text-xs">${itemsDesc}</td>
+                        <td class="p-3 font-bold text-primary">Rp ${trx.grandTotal.toLocaleString()}</td>
+                        <td class="p-3 text-center">
+                            <button onclick="reprintTransaction('${trx.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 p-2 rounded-lg text-xs font-semibold transition" title="Cetak Ulang Struk">
+                                <i class="fa-solid fa-print"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function reprintTransaction(id) {
+            let trx = transactions.find(t => t.id === id);
+            if (trx) printReceipt(trx);
+        }
+
+        // Ekspor ke Excel (CSV)
+        function exportToCSV() {
+            if (transactions.length === 0) {
+                alert('Belum ada data transaksi untuk diekspor!');
+                return;
+            }
+
+            let csvContent = "\ufeffID Struk,Waktu,Pemesan,Rincian Item,Biaya Biliar,Total F&B,Grand Total\n";
+            transactions.forEach(trx => {
+                let itemsDesc = trx.items.map(i => `${i.name} (${i.qty}x)`).join('; ');
+                csvContent += `"${trx.id}","${trx.time}","${trx.customer}","${itemsDesc}",${trx.billiardFee},${trx.subtotalFNB},${trx.grandTotal}\n`;
+            });
+
+            let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            let url = URL.createObjectURL(blob);
+            let a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `Laporan_Kasir_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // Backup & Restore JSON
+        function backupDataJSON() {
+            let dataObj = { transactions: transactions, tables: tablesData, menu: menuData };
+            let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataObj, null, 2));
+            let a = document.createElement('a');
+            a.setAttribute('href', dataStr);
+            a.setAttribute('download', `backup_kasir_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function restoreDataJSON(event) {
+            let file = event.target.files[0];
+            if (!file) return;
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    let parsed = JSON.parse(e.target.result);
+                    if (parsed.transactions) {
+                        transactions = parsed.transactions;
+                        localStorage.setItem('billiard_transactions', JSON.stringify(transactions));
+                    }
+                    if (parsed.tables) tablesData = parsed.tables;
+                    if (parsed.menu) menuData = parsed.menu;
+                    renderTables();
+                    renderMenu();
+                    renderTransactions();
+                    alert('Data berhasil dipulihkan!');
+                } catch (err) {
+                    alert('Format file JSON tidak valid!');
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+
+    <!-- CSS Print Khusus Struk -->
+    <style>
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                display: block !important;
+            }
+        }
+    </style>
+</body>
+</html>
