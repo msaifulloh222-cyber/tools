@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KOPIRASA CAFE & BILLIARD POS</title>
+    <title>BOSS Q KOPI -POS-</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -62,7 +62,7 @@
                     <i class="fa-solid fa-cash-register text-xl"></i>
                 </div>
                 <div>
-                    <h1 class="text-lg font-bold text-slate-900 leading-tight">KOPIRASA CAFE & BILLIARD</h1>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">BOSS Q KOPI -POS-</h1>
                     <p class="text-xs text-slate-500">Auto-Save Professional POS</p>
                 </div>
             </div>
@@ -1374,7 +1374,7 @@
 
             printArea.innerHTML = `
                 <div style="width: 300px; font-family: 'Courier New', Courier, monospace; font-size: 12px; padding: 10px; color: #000;">
-                    <div style="text-align:center; font-weight:bold; font-size:14px;">KOPIRASA CAFE & BILLIARD</div>
+                    <div style="text-align:center; font-weight:bold; font-size:14px;">BOSS Q KOPI -POS-</div>
                     <div style="text-align:center; font-size:10px; margin-bottom: 8px;">Jl. Raya Kafe No. 123</div>
                     <div style="border-top: 1px dashed #000; margin: 5px 0;"></div>
                     <div>ID Struk : ${trx.id}</div>
@@ -1462,7 +1462,7 @@
                 '</style>' +
                 '</head>' +
                 '<body>' +
-                '<div class="title">LAPORAN KEUANGAN PROFESIONAL - KOPIRASA CAFE & BILLIARD</div>' +
+                '<div class="title">LAPORAN KEUANGAN PROFESIONAL - BOSS Q KOPI -POS-</div>' +
                 '<div class="subtitle">Tanggal Ekspor: ' + new Date().toLocaleString('id-ID') + '</div>' +
                 '<table>' +
                 '<tr><td colspan="2" class="section-header">RINGKASAN LABA RUGI KEUANGAN</td></tr>' +
@@ -2075,6 +2075,44 @@ processPayment = async function() {
       await sinkronkanSemuaCloud();
     }
   });
+  // --- AUTO LOGOUT JIKA USER DIHAPUS / SESI TIDAK VALID ---
+  async function paksaLogoutLokal() {
+    if (typeof posRealtimeChannel !== 'undefined' && posRealtimeChannel) {
+      await sbClient.removeChannel(posRealtimeChannel);
+      posRealtimeChannel = null;
+    }
+    try {
+      await sbClient.auth.signOut({ scope: 'local' });
+    } catch (e) {
+      // Abaikan error jika token/user sudah tidak ada di server
+    }
+    localStorage.removeItem('pos_kasir_aktif');
+    if (typeof unpaidOrders !== 'undefined') unpaidOrders = [];
+    if (typeof transactions !== 'undefined') transactions = [];
+    if (typeof saveData === 'function') saveData();
+    if (typeof renderUnpaidOrders === 'function') renderUnpaidOrders();
+    if (typeof renderTransactions === 'function') renderTransactions();
+    if (typeof setStatusLogin === 'function') setStatusLogin(false);
+  }
+
+  async function cekStatusAkunMasihAktif() {
+    const { data: { session } } = await sbClient.auth.getSession();
+    if (!session) return;
+
+    const { data, error } = await sbClient.auth.getUser();
+    if (error || !data?.user) {
+      await paksaLogoutLokal();
+    }
+  }
+
+  // Cek tiap 15 detik serta saat tab/jendela kembali aktif
+  setInterval(cekStatusAkunMasihAktif, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      cekStatusAkunMasihAktif();
+    }
+  });
+  window.addEventListener('focus', cekStatusAkunMasihAktif);
 </script>
 </body>
 </html>
